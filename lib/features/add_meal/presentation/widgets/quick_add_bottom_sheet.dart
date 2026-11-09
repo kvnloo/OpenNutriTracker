@@ -42,12 +42,26 @@ class QuickAddBottomSheet extends StatefulWidget {
   /// which logging on its own would leave and lose.
   final bool addsToListOnly;
 
+  /// Pre-fills the title, e.g. with a meal picked on Home. The user still
+  /// enters the energy, so nothing is logged from a guessed number.
+  final String? initialTitle;
+
+  /// Pre-fills the energy (kcal) from an estimate. Still needs the tap.
+  final double? initialEnergyKcal;
+
+  /// Runs once the entry is saved, before the app returns to Home. A draft
+  /// source uses it to retire the draft only when Kevin really logged it.
+  final VoidCallback? onLogged;
+
   const QuickAddBottomSheet({
     super.key,
     required this.intakeType,
     required this.day,
     this.logTray,
     this.addsToListOnly = false,
+    this.initialTitle,
+    this.initialEnergyKcal,
+    this.onLogged,
   });
 
   @override
@@ -68,6 +82,14 @@ class _QuickAddBottomSheetState extends State<QuickAddBottomSheet> {
   @override
   void initState() {
     super.initState();
+    _titleController.text = widget.initialTitle ?? '';
+    final kcal = widget.initialEnergyKcal;
+    if (kcal != null) {
+      final usesKj = context.read<EnergyUnitProvider>().usesKilojoules;
+      _energyController.text = (usesKj ? UnitCalc.kcalToKj(kcal) : kcal)
+          .round()
+          .toString();
+    }
     _titleController.addListener(_onRequiredFieldChanged);
     _energyController.addListener(_onRequiredFieldChanged);
     // The button reads "Add" or "Add to list" from the list's state, which
@@ -159,6 +181,7 @@ class _QuickAddBottomSheetState extends State<QuickAddBottomSheet> {
         return;
       }
 
+      widget.onLogged?.call();
       locator<HomeBloc>().add(const LoadItemsEvent());
       locator<DiaryBloc>().add(const LoadDiaryYearEvent());
       locator<CalendarDayBloc>().add(RefreshCalendarDayEvent());
