@@ -44,6 +44,18 @@ class MainActivity : FlutterFragmentActivity() {
      */
     private var healthRationalePending = false
 
+    private val shareChannelName = "com.opennutritracker/share"
+
+    /** Text from an ACTION_SEND intent, kept until Dart consumes it. */
+    private var sharedText: String? = null
+
+    // Capped so a huge share cannot be held in memory; a link is far shorter.
+    private fun takeSharedText(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND || intent.type != "text/plain") return
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        sharedText = text.take(2000)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
@@ -51,6 +63,20 @@ class MainActivity : FlutterFragmentActivity() {
         // Or-ing rather than assigning so an intent that arrived through
         // onNewIntent while the engine was being rebuilt is not dropped.
         healthRationalePending = healthRationalePending || isHealthRationaleIntent(intent)
+        takeSharedText(intent)
+
+        // Text shared to the app (a YouTube link). Dart pulls it once; the
+        // read clears it, so a share is handled exactly once.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, shareChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "consumeSharedText" -> {
+                        result.success(sharedText)
+                        sharedText = null
+                    }
+                    else -> result.notImplemented()
+                }
+            }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, healthRationaleChannelName)
             .setMethodCallHandler { call, result ->
@@ -192,6 +218,7 @@ class MainActivity : FlutterFragmentActivity() {
      */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        takeSharedText(intent)
         if (isHealthRationaleIntent(intent)) {
             healthRationalePending = true
         }

@@ -28,8 +28,16 @@ class SpeechToTextDictationService implements DictationService {
   /// when the user stops does not switch the mic on afterwards.
   int _segmentToken = 0;
 
-  SpeechToTextDictationService([SpeechToText? speech])
-    : _speech = speech ?? SpeechToText();
+  /// Ask the platform to recognize on the device only. For raw intake that
+  /// must not leave the phone. Fails (the segment ends with nothing heard)
+  /// when the device has no offline model for the language, rather than
+  /// quietly falling back to the vendor's servers.
+  final bool onDeviceOnly;
+
+  SpeechToTextDictationService([
+    SpeechToText? speech,
+    this.onDeviceOnly = false,
+  ]) : _speech = speech ?? SpeechToText();
 
   @override
   Future<void> ensureReady() async {
@@ -75,6 +83,7 @@ class SpeechToTextDictationService implements DictationService {
         listenMode: ListenMode.dictation,
         autoPunctuation: true,
         cancelOnError: true,
+        onDevice: onDeviceOnly,
         // The platform ends a segment on its own after a pause; these are
         // ceilings, and the session decides when the user is done.
         listenFor: const Duration(seconds: 60),
