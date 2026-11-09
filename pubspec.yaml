@@ -144,6 +144,8 @@ flutter:
     # in unsplash_attribution.dart). Shipping them means Try Demo never
     # contacts Unsplash's CDN, at seed time or at render time.
     - assets/demo/meals/
+    # Meal picker corpus (copy of limitless/meal_recipes.json, meal engine v0).
+    - assets/meal_picker/meal_recipes.json
 
   fonts:
     - family: CustomIcons

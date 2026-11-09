@@ -303,7 +303,7 @@ void main() {
 
         String contents(String name) =>
             utf8.decode(archive.findFile(name)!.content as List<int>);
-        if (format == ExportFormat.json) {
+        if (format != ExportFormat.csv) {
           expect(
             TrackedDayBoundaryRecord.fromJson(
               contents(TrackedDayBoundaryRecord.jsonFileName),
@@ -314,7 +314,8 @@ void main() {
           expect(rows, hasLength(1));
           expect(DateTime.parse(rows.single['day'] as String).day, 4);
           expect(rows.single['calorieGoal'], 2150);
-        } else {
+        }
+        if (format != ExportFormat.json) {
           expect(
             TrackedDayBoundaryRecord.fromCsv(
               contents(TrackedDayBoundaryRecord.csvFileName),
@@ -403,7 +404,7 @@ void main() {
 
       String contents(String name) =>
           utf8.decode(archive.findFile(name)!.content as List<int>);
-      if (format == ExportFormat.json) {
+      if (format != ExportFormat.csv) {
         final rows = jsonDecode(contents('user_intake.json')) as List;
         final meal = rows[0]['meal'] as Map<String, dynamic>;
         expect(meal['mealQuantity'], '137.0');
@@ -412,7 +413,8 @@ void main() {
         final cleanMeal = rows[1]['meal'] as Map<String, dynamic>;
         expect(cleanMeal['mealQuantity'], '250');
         expect(cleanMeal['url'], offUrl);
-      } else {
+      }
+      if (format != ExportFormat.json) {
         final lines = const LineSplitter().convert(contents('user_intake.csv'));
         final header = lines.first.split(',');
         String cell(int row, String column) {
@@ -426,11 +428,13 @@ void main() {
         expect(cell(2, 'meal_quantity'), '250');
         expect(cell(2, 'meal_url'), offUrl);
       }
-      expect(contents('user_intake.${format.name}'), isNot(contains('137,0')));
-      expect(
-        contents('user_intake.${format.name}'),
-        isNot(contains('javascript')),
-      );
+      for (final ext in [
+        if (format != ExportFormat.csv) 'json',
+        if (format != ExportFormat.json) 'csv',
+      ]) {
+        expect(contents('user_intake.$ext'), isNot(contains('137,0')));
+        expect(contents('user_intake.$ext'), isNot(contains('javascript')));
+      }
     });
   }
 

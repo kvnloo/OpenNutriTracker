@@ -29,7 +29,10 @@ import 'package:opennutritracker/features/settings/domain/tracked_day_boundary_r
 /// The two export shapes available from Settings → Export / Import App Data.
 /// JSON is the canonical backup-and-restore format the app re-imports from;
 /// CSV is a one-way spreadsheet-friendly view for analysis / sharing.
-enum ExportFormat { json, csv }
+/// [both] is the full export: every JSON file plus a CSV copy of the diary,
+/// activity and tracked days, so a spreadsheet can open it and this app can
+/// restore all of it.
+enum ExportFormat { json, csv, both }
 
 class ExportDataUsecase {
   final UserActivityRepository _userActivityRepository;
@@ -159,6 +162,8 @@ class ExportDataUsecase {
   }) async {
     final archive = Archive();
     final imagePaths = <String>[];
+    final wantJson = format != ExportFormat.csv;
+    final wantCsv = format != ExportFormat.json;
 
     // Serialize the data and its boundary together before a boundary move
     // or profile switch can change either half of the backup.
@@ -166,14 +171,15 @@ class ExportDataUsecase {
       // Activity dataset
       final fullUserActivity = await _userActivityRepository
           .getAllUserActivityDBO();
-      if (format == ExportFormat.json) {
+      if (wantJson) {
         final bytes = utf8.encode(
           jsonEncode(fullUserActivity.map((a) => a.toJson()).toList()),
         );
         archive.addFile(
           ArchiveFile(userActivityJsonFileName, bytes.length, bytes),
         );
-      } else {
+      }
+      if (wantCsv) {
         final bytes = utf8.encode(
           CsvDataExporter.userActivitiesToCsv(fullUserActivity),
         );
@@ -184,14 +190,15 @@ class ExportDataUsecase {
 
       // Intake dataset
       final fullIntake = await _intakeRepository.getAllIntakesDBO();
-      if (format == ExportFormat.json) {
+      if (wantJson) {
         final bytes = utf8.encode(
           jsonEncode(fullIntake.map((i) => i.toJson()).toList()),
         );
         archive.addFile(
           ArchiveFile(userIntakeJsonFileName, bytes.length, bytes),
         );
-      } else {
+      }
+      if (wantCsv) {
         final bytes = utf8.encode(CsvDataExporter.intakesToCsv(fullIntake));
         archive.addFile(
           ArchiveFile(userIntakeCsvFileName, bytes.length, bytes),
@@ -200,14 +207,15 @@ class ExportDataUsecase {
 
       // Tracked day dataset
       final fullTrackedDay = await _trackedDayRepository.getAllTrackedDaysDBO();
-      if (format == ExportFormat.json) {
+      if (wantJson) {
         final bytes = utf8.encode(
           jsonEncode(fullTrackedDay.map((d) => d.toJson()).toList()),
         );
         archive.addFile(
           ArchiveFile(trackedDayJsonFileName, bytes.length, bytes),
         );
-      } else {
+      }
+      if (wantCsv) {
         final bytes = utf8.encode(
           CsvDataExporter.trackedDaysToCsv(fullTrackedDay),
         );
@@ -222,15 +230,26 @@ class ExportDataUsecase {
       final keyedBy =
           (await _configRepository.getConfigDBO()).trackedDaysOffsetMinutes;
       if (keyedBy != null) {
-        final bytes = utf8.encode(
-          format == ExportFormat.json
-              ? TrackedDayBoundaryRecord.toJson(keyedBy)
-              : TrackedDayBoundaryRecord.toCsv(keyedBy),
-        );
-        final name = format == ExportFormat.json
-            ? TrackedDayBoundaryRecord.jsonFileName
-            : TrackedDayBoundaryRecord.csvFileName;
-        archive.addFile(ArchiveFile(name, bytes.length, bytes));
+        if (wantJson) {
+          final bytes = utf8.encode(TrackedDayBoundaryRecord.toJson(keyedBy));
+          archive.addFile(
+            ArchiveFile(
+              TrackedDayBoundaryRecord.jsonFileName,
+              bytes.length,
+              bytes,
+            ),
+          );
+        }
+        if (wantCsv) {
+          final bytes = utf8.encode(TrackedDayBoundaryRecord.toCsv(keyedBy));
+          archive.addFile(
+            ArchiveFile(
+              TrackedDayBoundaryRecord.csvFileName,
+              bytes.length,
+              bytes,
+            ),
+          );
+        }
       }
 
       // Recipes, photos, weight log and Custom activity templates — JSON
@@ -240,7 +259,7 @@ class ExportDataUsecase {
       // JSON-only convenience. A user who needs spreadsheet-shaped
       // recipes can fall back to the dedicated Sample / Import recipes
       // CSV path under Import Custom Food Data.
-      if (format == ExportFormat.json) {
+      if (wantJson) {
         final fullRecipes = _recipeRepository.getAllRecipesDBO();
         final recipeBytes = utf8.encode(
           jsonEncode(fullRecipes.map((r) => r.toJson()).toList()),

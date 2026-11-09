@@ -59,6 +59,10 @@ class _ExportImportDialogState extends State<ExportImportDialog> {
                     value: ExportFormat.csv,
                     label: Text('CSV'),
                   ),
+                  ButtonSegment(
+                    value: ExportFormat.both,
+                    label: Text('JSON + CSV'),
+                  ),
                 ],
                 selected: {_exportFormat},
                 onSelectionChanged: (next) {
