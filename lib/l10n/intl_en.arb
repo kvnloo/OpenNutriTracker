@@ -1567,6 +1567,26 @@
   "@calendarNextMonthLabel": {
     "description": "Screen reader label of the Diary calendar's right arrow."
   },
+  "mealPickerTitle": "What should I eat?",
+  "mealPickerHint": "Slide to re-rank. Tap a meal to log it.",
+  "mealPickerLazinessLabel": "Laziness",
+  "mealPickerLazinessLow": "Up for cooking",
+  "mealPickerLazinessHigh": "Least effort",
+  "mealPickerHealthLabel": "Health",
+  "mealPickerHealthLow": "Taste first",
+  "mealPickerHealthHigh": "Health first",
+  "mealPickerComfortLabel": "Comfort to goal",
+  "mealPickerComfortLow": "Comfort",
+  "mealPickerComfortHigh": "Goal",
+  "mealPickerMinutes": "{minutes} min",
+  "@mealPickerMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mealPickerEmpty": "No meal fits these settings. Nothing was substituted.",
   "removeIngredientLabel": "Remove ingredient",
   "@removeIngredientLabel": {
     "description": "Tooltip and screen reader label of the delete button on a recipe ingredient row."

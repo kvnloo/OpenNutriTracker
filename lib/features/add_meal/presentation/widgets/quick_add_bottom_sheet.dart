@@ -42,12 +42,21 @@ class QuickAddBottomSheet extends StatefulWidget {
   /// which logging on its own would leave and lose.
   final bool addsToListOnly;
 
+  /// Pre-fills the title, e.g. with a meal picked on Home. The user still
+  /// enters the energy, so nothing is logged from a guessed number.
+  final String? initialTitle;
+
+  /// Pre-fills the energy (kcal) from an estimate. Still needs the tap.
+  final double? initialEnergyKcal;
+
   const QuickAddBottomSheet({
     super.key,
     required this.intakeType,
     required this.day,
     this.logTray,
     this.addsToListOnly = false,
+    this.initialTitle,
+    this.initialEnergyKcal,
   });
 
   @override
@@ -68,6 +77,14 @@ class _QuickAddBottomSheetState extends State<QuickAddBottomSheet> {
   @override
   void initState() {
     super.initState();
+    _titleController.text = widget.initialTitle ?? '';
+    final kcal = widget.initialEnergyKcal;
+    if (kcal != null) {
+      final usesKj = context.read<EnergyUnitProvider>().usesKilojoules;
+      _energyController.text = (usesKj ? UnitCalc.kcalToKj(kcal) : kcal)
+          .round()
+          .toString();
+    }
     _titleController.addListener(_onRequiredFieldChanged);
     _energyController.addListener(_onRequiredFieldChanged);
     // The button reads "Add" or "Add to list" from the list's state, which
