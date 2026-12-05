@@ -465,6 +465,45 @@ it in a spreadsheet.
 same format toggle as the export. External tooling can therefore write either
 shape — subject to the tracked-day loss above.
 
+## Full export (JSON + CSV) and import from other apps
+
+**JSON + CSV** in the export dialog writes both bundles above into one zip:
+every JSON file (diary, recipes, weight log, goals, favourites, photos) plus the
+spreadsheet-friendly CSV copies of the diary, activity and tracked days. JSON is
+the restore source; CSV is for reading. Settings → Export / Import App Data
+restores the JSON part.
+
+**Settings → Import from another app** reads files that other apps wrote.
+Everything happens on the phone; nothing is uploaded. It opens zip, tar,
+tar.gz/tgz and gzip archives in memory (entry names are labels only, nothing is
+written to disk, and a size ceiling guards against zip bombs) or a single file,
+and picks the importer by content:
+
+| Source | Recognised by | Notes |
+| --- | --- | --- |
+| This app | `user_intake.json` / `user_intake.csv` | Diary rows keep their ids. |
+| MyFitnessPal | CSV with `Date`, `Meal`, `Calories`, `Carbohydrates (g)` / `Fat (g)` | Nutrition Summary export. |
+| Lifesum | CSV with date, calories, a food column and `meal_type` (or a `lifesum` file name) | Lifesum does not publish its column names; headers are matched by alias. Unmatched files go to column mapping. |
+| Cronometer | `servings.csv` (`Day`, `Group`, `Food Name`, `Amount`, `Energy (kcal)`) or `dailysummary.csv` (`Date`, `Energy (kcal)`) | Daily summary imports one "Daily total" per day. A servings file without nutrient columns (free accounts) is refused with a message. |
+| Apple Health | `export.xml` | Only dietary records: food correlations and loose dietary records. Steps, heart rate and workouts are ignored. |
+| Health Connect | JSON list of `NUTRITION` points (`date_from`, `value.calories`, ...) | Shape written by the `health` plugin. Health Connect has no export button of its own. |
+| Anything else | CSV | Column-mapping screen: pick date and calories, optionally time, meal, name and macros. |
+
+Each imported food is stored as 100 g of an item whose per-100 g values are the
+totals the source reported, so the diary adds up to exactly what the source
+said. Unknown nutrients stay unknown, never zero. The id is a hash of the
+entry's content, so importing the same file twice adds nothing the second time.
+
+### Twin Health
+
+Twin Health has no self-serve export that we could find. Its public pages
+describe the app syncing steps, heart rate and sleep with Apple Health, Garmin
+and Fitbit, and a written records request to privacy@twinhealth.com with a copy
+in about 30 days. The format of that copy is not published, so it is **not
+guessed at here**. If Twin writes food to Apple Health, an Apple Health
+`export.xml` already imports above. A records-request file in an unknown shape
+goes to column mapping when it is a CSV.
+
 ## Syncthing-friendly notes
 
 The export is deliberately plain UTF-8 inside a normal zip — no binary

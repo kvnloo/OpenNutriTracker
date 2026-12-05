@@ -137,6 +137,7 @@ import 'package:opennutritracker/features/settings/domain/usecase/import_recipes
 import 'package:opennutritracker/features/settings/domain/usecase/export_data_usecase.dart';
 import 'package:opennutritracker/features/settings/domain/usecase/import_data_usecase.dart';
 import 'package:opennutritracker/features/settings/domain/usecase/import_meals_csv_usecase.dart';
+import 'package:opennutritracker/features/import_any/domain/write_imported_usecase.dart';
 import 'package:opennutritracker/features/settings/domain/usecase/import_meals_json_usecase.dart';
 import 'package:opennutritracker/features/settings/domain/usecase/import_recipes_csv_usecase.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/custom_meals_bloc.dart';
@@ -618,6 +619,15 @@ Future<void> initLocator() async {
     ),
   );
   locator.registerLazySingleton(() => ImportRecipesJsonUsecase(locator()));
+  locator.registerLazySingleton(
+    () => WriteImportedUsecase(
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+      locator(),
+    ),
+  );
 
   // Fasting use cases (#84)
   locator.registerFactory(() => StartFastingUseCase(locator()));

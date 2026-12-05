@@ -1590,5 +1590,30 @@
   "removeIngredientLabel": "Remove ingredient",
   "@removeIngredientLabel": {
     "description": "Tooltip and screen reader label of the delete button on a recipe ingredient row."
-  }
+  },
+  "importAnyTitle": "Import from another app",
+  "importAnySubtitle": "MyFitnessPal, Lifesum, Cronometer, Apple Health, Health Connect or this app's own export",
+  "importAnyChooseFile": "Choose a file",
+  "importAnyHint": "Pick a zip, tar.gz, CSV, JSON or XML export. Nothing leaves your phone.",
+  "importAnyDetected": "Detected: {source}",
+  "@importAnyDetected": {"placeholders": {"source": {"type": "String"}}},
+  "importAnyCount": "{count, plural, =0{Nothing to import} one{1 entry to import} other{{count} entries to import}}",
+  "@importAnyCount": {"placeholders": {"count": {"type": "num"}}},
+  "importAnyConfirm": "Import",
+  "importAnyDone": "{written} imported, {skipped} already in your diary",
+  "@importAnyDone": {"placeholders": {"written": {"type": "int"}, "skipped": {"type": "int"}}},
+  "importAnyNeedsMapping": "This file is not from an app we know. Say which column is which.",
+  "importAnyColumnDate": "Date column",
+  "importAnyColumnTime": "Time column (optional)",
+  "importAnyColumnMeal": "Meal column (optional)",
+  "importAnyColumnName": "Food name column",
+  "importAnyColumnCalories": "Calories column",
+  "importAnyColumnCarbs": "Carbs column (optional)",
+  "importAnyColumnFat": "Fat column (optional)",
+  "importAnyColumnProtein": "Protein column (optional)",
+  "importAnyColumnNone": "None",
+  "importAnyUnreadable": "Could not read that file: {reason}",
+  "@importAnyUnreadable": {"placeholders": {"reason": {"type": "String"}}},
+  "importAnyIgnored": "Not imported: {files}",
+  "@importAnyIgnored": {"placeholders": {"files": {"type": "String"}}}
 }

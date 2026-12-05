@@ -1,0 +1,6 @@
+[
+  {"type": "NUTRITION", "date_from": "2026-03-01T12:30:00.000", "date_to": "2026-03-01T12:30:00.000",
+   "value": {"name": "Chicken salad", "meal_type": "LUNCH", "calories": 420.0, "protein": 38.0, "fat": 18.0, "carbs": 20.0}},
+  {"type": "NUTRITION", "date_from": "2026-03-02T08:00:00.000", "date_to": "2026-03-02T08:00:00.000",
+   "value": {"name": null, "calories": 250.0, "protein": 9.0, "fat": 7.0, "carbs": 36.0}}
+]
