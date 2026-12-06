@@ -73,7 +73,9 @@ class RecipeCard {
   /// uses, not what was eaten; Kevin edits quantities on the confirm screen.
   String get draftText => ingredients.isEmpty
       ? title
-      : '$title: ${ingredients.take(8).join(', ')}';
+      // ';' not ':' so the parser splits the title off; with ':' the first
+      // ingredient was glued to the title and silently dropped from the range.
+      : '$title; ${ingredients.take(8).join(', ')}';
 
   Map<String, Object?> toJson() => {
     'id': id,
