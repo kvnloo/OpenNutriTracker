@@ -49,6 +49,10 @@ class QuickAddBottomSheet extends StatefulWidget {
   /// Pre-fills the energy (kcal) from an estimate. Still needs the tap.
   final double? initialEnergyKcal;
 
+  /// Runs once the entry is saved, before the app returns to Home. A draft
+  /// source uses it to retire the draft only when Kevin really logged it.
+  final VoidCallback? onLogged;
+
   const QuickAddBottomSheet({
     super.key,
     required this.intakeType,
@@ -57,6 +61,7 @@ class QuickAddBottomSheet extends StatefulWidget {
     this.addsToListOnly = false,
     this.initialTitle,
     this.initialEnergyKcal,
+    this.onLogged,
   });
 
   @override
@@ -176,6 +181,7 @@ class _QuickAddBottomSheetState extends State<QuickAddBottomSheet> {
         return;
       }
 
+      widget.onLogged?.call();
       locator<HomeBloc>().add(const LoadItemsEvent());
       locator<DiaryBloc>().add(const LoadDiaryYearEvent());
       locator<CalendarDayBloc>().add(RefreshCalendarDayEvent());

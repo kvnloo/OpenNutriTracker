@@ -29,6 +29,7 @@ import 'package:opennutritracker/features/home/presentation/widgets/intake_verti
 import 'package:opennutritracker/features/home/presentation/widgets/fasting_home_chip.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/quick_water_widget.dart';
 import 'package:opennutritracker/features/food_photo/presentation/food_photo_entry_card.dart';
+import 'package:opennutritracker/features/text_log/presentation/text_log_entry_card.dart';
 import 'package:opennutritracker/features/meal_picker/presentation/widgets/meal_picker_card.dart';
 import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
 import 'package:opennutritracker/features/home/presentation/widgets/quick_weight_widget.dart';
@@ -218,6 +219,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ),
             const MealPickerCard(),
             const FoodPhotoEntryCard(),
+            const TextLogEntryCard(),
             // Day-one / empty-day guidance: when nothing is logged yet, point
             // the way to the centre + rather than leaving a silent dashboard.
             if (breakfastIntakeList.isEmpty &&
