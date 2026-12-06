@@ -118,7 +118,7 @@ void main() {
       expect(MealDraft.tryParse(_draftJson('../x', 'rice')), isNull);
       expect(MealDraft.tryParse(_draftJson('ok', '  ')), isNull);
       expect(
-        MealDraft.tryParse('{"v":2,"id":"ok","text":"rice","status":"draft"}'),
+        MealDraft.tryParse('{"v":3,"id":"ok","text":"rice","status":"draft"}'),
         isNull,
       );
     });
