@@ -79,6 +79,13 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- A shared link (YouTube's Share button) arrives as plain text and
+                 becomes a recipe card, never a diary entry. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
             <!-- Health Connect shows this activity when the user asks why the
                  app wants their exercise data (pre Android 14). -->
             <intent-filter>

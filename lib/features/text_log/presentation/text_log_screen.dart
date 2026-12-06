@@ -104,9 +104,15 @@ class _TextLogScreenState extends State<TextLogScreen> {
         day: DateTime.now(),
         initialTitle: title,
         initialEnergyKcal: kept.estimator.range.median,
-        onLogged: draft == null || inbox == null
+        // One confirm, one place: logging a drafted meal retires it, and
+        // logging by typing retires any waiting draft of the same meal, so
+        // Hermes and the app never leave two rows to confirm.
+        onLogged: inbox == null
             ? null
-            : () => inbox.markConfirmed(draft),
+            : () {
+                if (draft != null) inbox.markConfirmed(draft);
+                inbox.retireMatching(_controller.text);
+              },
       ),
     );
   }
